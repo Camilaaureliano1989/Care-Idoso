@@ -1,22 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CareIdoso API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: idosos
+    description: Gerenciamento de idosos
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +24,120 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /idosos:
+    get:
+      operationId: listIdosos
+      tags: [idosos]
+      summary: Lista todos os idosos
+      responses:
+        "200":
+          description: Lista de idosos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Idoso"
+
+    post:
+      operationId: createIdoso
+      tags: [idosos]
+      summary: Cadastra um novo idoso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdosoInput"
+      responses:
+        "201":
+          description: Idoso criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idoso"
+
+  /idosos/stats:
+    get:
+      operationId: getIdososStats
+      tags: [idosos]
+      summary: Estatísticas gerais dos idosos
+      responses:
+        "200":
+          description: Estatísticas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdososStats"
+
+  /idosos/{id}:
+    get:
+      operationId: getIdoso
+      tags: [idosos]
+      summary: Busca idoso por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Idoso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idoso"
+        "404":
+          description: Não encontrado
+
+    put:
+      operationId: updateIdoso
+      tags: [idosos]
+      summary: Atualiza um idoso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdosoInput"
+      responses:
+        "200":
+          description: Idoso atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idoso"
+        "404":
+          description: Não encontrado
+
+    delete:
+      operationId: deleteIdoso
+      tags: [idosos]
+      summary: Remove um idoso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Removido com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          description: Não encontrado
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +148,61 @@ components:
       required:
         - status
 
+    Idoso:
+      type: object
+      required: [id, nome, idade, dataNascimento]
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        idade:
+          type: integer
+        dataNascimento:
+          type: string
+        comorbidades:
+          type: ["string", "null"]
+        restricoes:
+          type: ["string", "null"]
+        observacoes:
+          type: ["string", "null"]
+
+    IdosoInput:
+      type: object
+      required: [nome, idade, dataNascimento]
+      properties:
+        nome:
+          type: string
+          minLength: 2
+        idade:
+          type: integer
+          minimum: 60
+          maximum: 120
+        dataNascimento:
+          type: string
+        comorbidades:
+          type: string
+        restricoes:
+          type: string
+        observacoes:
+          type: string
+
+    IdososStats:
+      type: object
+      required: [total, comComorbidades, comRestricoes, idadeMedia]
+      properties:
+        total:
+          type: integer
+        comComorbidades:
+          type: integer
+        comRestricoes:
+          type: integer
+        idadeMedia:
+          type: number
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
