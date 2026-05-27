@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareIdoso - Sistema de Gerenciamento</title>
+    <style>
+        /* =============================================
+           Reset e variáveis de cores
+        ============================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --verde:       #2e7d32;
+            --verde-claro: #43a047;
+            --verde-bg:    #e8f5e9;
+            --azul:        #1565c0;
+            --cinza:       #f5f5f5;
+            --cinza-borda: #dee2e6;
+            --texto:       #212121;
+            --subtexto:    #616161;
+            --branco:      #ffffff;
+            --vermelho:    #c62828;
+            --amarelo:     #f9a825;
+            --sombra:      0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f0;
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        /* =============================================
+           Cabeçalho
+        ============================================= */
+        header {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-claro) 100%);
+            color: var(--branco);
+            padding: 0 32px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--sombra);
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo .icone {
+            font-size: 32px;
+        }
+
+        .header-logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header-logo span {
+            font-size: 13px;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+
+        .header-info {
+            font-size: 13px;
+            opacity: 0.9;
+            text-align: right;
+        }
+
+        /* =============================================
+           Layout principal
+        ============================================= */
+        main {
+            max-width: 1100px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        /* =============================================
+           Cards de estatísticas
+        ============================================= */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--branco);
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-shadow: var(--sombra);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-card .stat-icone {
+            font-size: 36px;
+        }
+
+        .stat-card .stat-numero {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--verde);
+            line-height: 1;
+        }
+
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: var(--subtexto);
+            margin-top: 2px;
+        }
+
+        /* =============================================
+           Seção de formulário
+        ============================================= */
+        .secao {
+            background: var(--branco);
+            border-radius: 12px;
+            box-shadow: var(--sombra);
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .secao-header {
+            background: var(--verde-bg);
+            border-bottom: 2px solid var(--verde-claro);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .secao-header h2 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--verde);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .secao-body {
+            padding: 24px;
+        }
+
+        /* =============================================
+           Formulário
+        ============================================= */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+        }
+
+        .form-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-grupo.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--subtexto);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        label .obrigatorio {
+            color: var(--vermelho);
+            margin-left: 2px;
+        }
+
+        input, textarea {
+            padding: 10px 14px;
+            border: 1.5px solid var(--cinza-borda);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--texto);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: var(--cinza);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--verde-claro);
+            box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.15);
+            background: var(--branco);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 72px;
+        }
+
+        .form-acoes {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* =============================================
+           Botões
+        ============================================= */
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primario {
+            background: var(--verde);
+            color: var(--branco);
+        }
+
+        .btn-primario:hover {
+            background: var(--verde-claro);
+        }
+
+        .btn-secundario {
+            background: var(--cinza);
+            color: var(--subtexto);
+            border: 1.5px solid var(--cinza-borda);
+        }
+
+        .btn-editar {
+            background: var(--amarelo);
+            color: var(--branco);
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+
+        .btn-excluir {
+            background: var(--vermelho);
+            color: var(--branco);
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+
+        /* =============================================
+           Barra de busca
+        ============================================= */
+        .busca-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .busca-bar input {
+            flex: 1;
+            max-width: 320px;
+        }
+
+        /* =============================================
+           Tabela
+        ============================================= */
+        .tabela-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--verde-bg);
+        }
+
+        thead th {
+            padding: 13px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--verde);
+            border-bottom: 2px solid var(--verde-claro);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--cinza-borda);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #f1f8f1;
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            vertical-align: top;
+        }
+
+        .td-nome {
+            font-weight: 600;
+        }
+
+        .td-texto-longo {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--subtexto);
+            font-size: 13px;
+        }
+
+        .td-acoes {
+            display: flex;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .badge-id {
+            background: var(--verde-bg);
+            color: var(--verde);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* =============================================
+           Estado vazio
+        ============================================= */
+        .vazio {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--subtexto);
+        }
+
+        .vazio .vazio-icone {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+
+        .vazio p {
+            font-size: 15px;
+        }
+
+        /* =============================================
+           Toast de notificação
+        ============================================= */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            color: var(--branco);
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+            max-width: 340px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+
+        .toast-sucesso { background: var(--verde); }
+        .toast-erro    { background: var(--vermelho); }
+
+        /* =============================================
+           Modal de confirmação de exclusão
+        ============================================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .modal-overlay.ativo {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--branco);
+            border-radius: 14px;
+            padding: 32px;
+            max-width: 380px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+
+        .modal .modal-icone {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            color: var(--subtexto);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .modal-acoes {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        /* =============================================
+           Rodapé
+        ============================================= */
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--subtexto);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- =============================================
+     Cabeçalho
+============================================= -->
+<header>
+    <div class="header-logo">
+        <span class="icone">🏥</span>
+        <div>
+            <h1>CareIdoso</h1>
+            <span>Sistema de Gerenciamento de Idosos</span>
+        </div>
+    </div>
+    <div class="header-info">
+        Projeto Integrador<br>Faculdade
+    </div>
+</header>
+
+<!-- =============================================
+     Conteúdo principal
+============================================= -->
+<main>
+
+    <!-- Cards de estatísticas -->
+    <div class="stats">
+        <div class="stat-card">
+            <span class="stat-icone">👴</span>
+            <div>
+                <div class="stat-numero" id="total-idosos">0</div>
+                <div class="stat-label">Idosos cadastrados</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icone">📋</span>
+            <div>
+                <div class="stat-numero" id="total-com-comorbidades">0</div>
+                <div class="stat-label">Com comorbidades</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icone">⚠️</span>
+            <div>
+                <div class="stat-numero" id="total-com-restricoes">0</div>
+                <div class="stat-label">Com restrições</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulário de cadastro / edição -->
+    <div class="secao">
+        <div class="secao-header">
+            <h2><span>📝</span> <span id="form-titulo">Cadastrar Novo Idoso</span></h2>
+        </div>
+        <div class="secao-body">
+            <form id="form-idoso" onsubmit="salvarIdoso(event)">
+                <input type="hidden" id="campo-id">
+                <div class="form-grid">
+                    <div class="form-grupo">
+                        <label>Nome completo <span class="obrigatorio">*</span></label>
+                        <input type="text" id="campo-nome" placeholder="Ex: Maria Aparecida Silva" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label>Idade <span class="obrigatorio">*</span></label>
+                        <input type="number" id="campo-idade" placeholder="Ex: 72" min="60" max="120" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label>Data de nascimento <span class="obrigatorio">*</span></label>
+                        <input type="date" id="campo-data" required>
+                    </div>
+                    <div class="form-grupo full">
+                        <label>Comorbidades</label>
+                        <textarea id="campo-comorbidades" placeholder="Ex: Hipertensão, Diabetes Tipo 2, Artrite..."></textarea>
+                    </div>
+                    <div class="form-grupo full">
+                        <label>Restrições</label>
+                        <textarea id="campo-restricoes" placeholder="Ex: Sem glúten, alergia a determinado medicamento..."></textarea>
+                    </div>
+                    <div class="form-grupo full">
+                        <label>Observações</label>
+                        <textarea id="campo-observacoes" placeholder="Ex: Toma medicamento às 08h e 20h. Fisioterapia às segundas..."></textarea>
+                    </div>
+                </div>
+                <div class="form-acoes">
+                    <button type="submit" class="btn btn-primario">
+                        <span id="btn-salvar-icone">➕</span>
+                        <span id="btn-salvar-texto">Cadastrar Idoso</span>
+                    </button>
+                    <button type="button" class="btn btn-secundario" onclick="limparFormulario()">
+                        🔄 Limpar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de listagem -->
+    <div class="secao">
+        <div class="secao-header">
+            <h2><span>📋</span> Lista de Idosos</h2>
+            <div class="busca-bar">
+                <input type="text" id="campo-busca" placeholder="🔍 Buscar por nome..." oninput="filtrarTabela()">
+                <button class="btn btn-primario" onclick="carregarIdosos()">🔄 Atualizar</button>
+            </div>
+        </div>
+        <div class="secao-body" style="padding: 0;">
+            <div class="tabela-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Idade</th>
+                            <th>Nascimento</th>
+                            <th>Comorbidades</th>
+                            <th>Restrições</th>
+                            <th>Observações</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-corpo">
+                        <!-- Preenchido pelo JavaScript -->
+                    </tbody>
+                </table>
+                <div id="estado-vazio" class="vazio" style="display:none;">
+                    <div class="vazio-icone">👴</div>
+                    <p>Nenhum idoso cadastrado ainda.<br>Use o formulário acima para adicionar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Rodapé -->
+<footer>
+    CareIdoso &copy; 2025 — Projeto Integrador &nbsp;|&nbsp; Spring Boot + MySQL + HTML/CSS/JS
+</footer>
+
+<!-- Toast de notificação -->
+<div id="toast"></div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+        <div class="modal-icone">🗑️</div>
+        <h3>Confirmar Exclusão</h3>
+        <p id="modal-mensagem">Deseja remover este idoso? Esta ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <button class="btn btn-excluir" onclick="confirmarExclusao()">Sim, remover</button>
+            <button class="btn btn-secundario" onclick="fecharModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     JavaScript
+============================================= -->
+<script>
+    // URL base da API (mesmo servidor que serve esta página)
+    const API_URL = '/idosos';
+
+    // Guarda o ID que será excluído no modal
+    let idParaExcluir = null;
+
+    // Lista completa (usada para filtrar localmente)
+    let listaIdosos = [];
+
+    // =============================================
+    // Ao carregar a página
+    // =============================================
+    document.addEventListener('DOMContentLoaded', () => {
+        carregarIdosos();
+    });
+
+    // =============================================
+    // Carregar e exibir todos os idosos (GET)
+    // =============================================
+    async function carregarIdosos() {
+        try {
+            const resposta = await fetch(API_URL);
+            listaIdosos = await resposta.json();
+            renderizarTabela(listaIdosos);
+            atualizarEstatisticas(listaIdosos);
+        } catch (erro) {
+            mostrarToast('Erro ao conectar com a API. Certifique-se que o servidor está rodando.', 'erro');
+        }
+    }
+
+    // =============================================
+    // Renderizar linhas da tabela
+    // =============================================
+    function renderizarTabela(lista) {
+        const corpo = document.getElementById('tabela-corpo');
+        const estadoVazio = document.getElementById('estado-vazio');
+
+        if (lista.length === 0) {
+            corpo.innerHTML = '';
+            estadoVazio.style.display = 'block';
+            return;
+        }
+
+        estadoVazio.style.display = 'none';
+        corpo.innerHTML = lista.map(idoso => `
+            <tr>
+                <td><span class="badge-id">#${idoso.id}</span></td>
+                <td class="td-nome">${escaparHtml(idoso.nome)}</td>
+                <td>${idoso.idade} anos</td>
+                <td>${formatarData(idoso.dataNascimento)}</td>
+                <td class="td-texto-longo" title="${escaparHtml(idoso.comorbidades || '')}">${escaparHtml(idoso.comorbidades || '—')}</td>
+                <td class="td-texto-longo" title="${escaparHtml(idoso.restricoes || '')}">${escaparHtml(idoso.restricoes || '—')}</td>
+                <td class="td-texto-longo" title="${escaparHtml(idoso.observacoes || '')}">${escaparHtml(idoso.observacoes || '—')}</td>
+                <td>
+                    <div class="td-acoes">
+                        <button class="btn btn-editar" onclick="preencherFormulario(${idoso.id})">✏️ Editar</button>
+                        <button class="btn btn-excluir" onclick="abrirModal(${idoso.id}, '${escaparHtml(idoso.nome)}')">🗑️</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // =============================================
+    // Salvar idoso (POST ou PUT)
+    // =============================================
+    async function salvarIdoso(evento) {
+        evento.preventDefault();
+
+        const id = document.getElementById('campo-id').value;
+
+        const dados = {
+            nome:           document.getElementById('campo-nome').value.trim(),
+            idade:          parseInt(document.getElementById('campo-idade').value),
+            dataNascimento: document.getElementById('campo-data').value,
+            comorbidades:   document.getElementById('campo-comorbidades').value.trim(),
+            restricoes:     document.getElementById('campo-restricoes').value.trim(),
+            observacoes:    document.getElementById('campo-observacoes').value.trim()
+        };
+
+        try {
+            let resposta;
+
+            if (id) {
+                // Atualizar (PUT)
+                resposta = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+            } else {
+                // Cadastrar (POST)
+                resposta = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+            }
+
+            if (resposta.ok) {
+                mostrarToast(id ? '✅ Idoso atualizado com sucesso!' : '✅ Idoso cadastrado com sucesso!', 'sucesso');
+                limparFormulario();
+                carregarIdosos();
+            } else {
+                const erro = await resposta.json();
+                mostrarToast('Erro: ' + (erro.mensagem || 'Verifique os dados.'), 'erro');
+            }
+        } catch (erro) {
+            mostrarToast('Erro ao conectar com a API.', 'erro');
+        }
+    }
+
+    // =============================================
+    // Preencher formulário para edição
+    // =============================================
+    function preencherFormulario(id) {
+        const idoso = listaIdosos.find(i => i.id === id);
+        if (!idoso) return;
+
+        document.getElementById('campo-id').value          = idoso.id;
+        document.getElementById('campo-nome').value        = idoso.nome;
+        document.getElementById('campo-idade').value       = idoso.idade;
+        document.getElementById('campo-data').value        = idoso.dataNascimento;
+        document.getElementById('campo-comorbidades').value = idoso.comorbidades || '';
+        document.getElementById('campo-restricoes').value  = idoso.restricoes || '';
+        document.getElementById('campo-observacoes').value = idoso.observacoes || '';
+
+        document.getElementById('form-titulo').textContent     = 'Editar Idoso';
+        document.getElementById('btn-salvar-icone').textContent = '💾';
+        document.getElementById('btn-salvar-texto').textContent = 'Salvar Alterações';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =============================================
+    // Limpar formulário
+    // =============================================
+    function limparFormulario() {
+        document.getElementById('form-idoso').reset();
+        document.getElementById('campo-id').value = '';
+        document.getElementById('form-titulo').textContent     = 'Cadastrar Novo Idoso';
+        document.getElementById('btn-salvar-icone').textContent = '➕';
+        document.getElementById('btn-salvar-texto').textContent = 'Cadastrar Idoso';
+    }
+
+    // =============================================
+    // Abrir modal de confirmação de exclusão
+    // =============================================
+    function abrirModal(id, nome) {
+        idParaExcluir = id;
+        document.getElementById('modal-mensagem').textContent =
+            `Deseja remover "${nome}"? Esta ação não pode ser desfeita.`;
+        document.getElementById('modal-overlay').classList.add('ativo');
+    }
+
+    function fecharModal() {
+        idParaExcluir = null;
+        document.getElementById('modal-overlay').classList.remove('ativo');
+    }
+
+    // =============================================
+    // Confirmar exclusão (DELETE)
+    // =============================================
+    async function confirmarExclusao() {
+        if (!idParaExcluir) return;
+        fecharModal();
+
+        try {
+            const resposta = await fetch(`${API_URL}/${idParaExcluir}`, { method: 'DELETE' });
+
+            if (resposta.ok) {
+                mostrarToast('🗑️ Idoso removido com sucesso.', 'sucesso');
+                carregarIdosos();
+            } else {
+                mostrarToast('Erro ao remover o idoso.', 'erro');
+            }
+        } catch (erro) {
+            mostrarToast('Erro ao conectar com a API.', 'erro');
+        }
+    }
+
+    // =============================================
+    // Filtrar tabela por nome (busca local)
+    // =============================================
+    function filtrarTabela() {
+        const termo = document.getElementById('campo-busca').value.toLowerCase();
+        const filtrados = listaIdosos.filter(i => i.nome.toLowerCase().includes(termo));
+        renderizarTabela(filtrados);
+    }
+
+    // =============================================
+    // Atualizar cards de estatísticas
+    // =============================================
+    function atualizarEstatisticas(lista) {
+        document.getElementById('total-idosos').textContent =
+            lista.length;
+        document.getElementById('total-com-comorbidades').textContent =
+            lista.filter(i => i.comorbidades && i.comorbidades.trim() !== '').length;
+        document.getElementById('total-com-restricoes').textContent =
+            lista.filter(i => i.restricoes && i.restricoes.trim() !== '').length;
+    }
+
+    // =============================================
+    // Exibir toast de notificação
+    // =============================================
+    function mostrarToast(mensagem, tipo) {
+        const toast = document.getElementById('toast');
+        toast.textContent = mensagem;
+        toast.className = tipo === 'sucesso' ? 'toast-sucesso' : 'toast-erro';
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    }
+
+    // =============================================
+    // Utilitários
+    // =============================================
+    function formatarData(data) {
+        if (!data) return '—';
+        const partes = data.split('-');
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function escaparHtml(texto) {
+        if (!texto) return '';
+        return texto
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // Fecha modal ao clicar fora dele
+    document.getElementById('modal-overlay').addEventListener('click', function(e) {
+        if (e.target === this) fecharModal();
+    });
+</script>
+
+</body>
+</html>
