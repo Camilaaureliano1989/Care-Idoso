@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "CareIdoso - API REST",
+    "description": "Coleção de exemplos para testar a API do CareIdoso no Postman",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET - Listar todos os idosos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/idosos",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["idosos"]
+        },
+        "description": "Retorna a lista completa de todos os idosos cadastrados."
+      }
+    },
+    {
+      "name": "GET - Buscar idoso por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/idosos/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["idosos", "1"]
+        },
+        "description": "Retorna os dados do idoso com ID 1. Troque o '1' pelo ID desejado."
+      }
+    },
+    {
+      "name": "GET - Buscar idoso por nome",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/idosos/buscar?nome=maria",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["idosos", "buscar"],
+          "query": [{ "key": "nome", "value": "maria" }]
+        },
+        "description": "Busca idosos cujo nome contenha 'maria'. Não diferencia maiúsculas."
+      }
+    },
+    {
+      "name": "POST - Cadastrar novo idoso",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Maria Aparecida Silva\",\n  \"idade\": 72,\n  \"dataNascimento\": \"1952-03-15\",\n  \"comorbidades\": \"Hipertensão, Diabetes Tipo 2\",\n  \"restricoes\": \"Sem açúcar, sem sal em excesso\",\n  \"observacoes\": \"Toma medicamento às 08h e às 20h. Caminhada leve pela manhã.\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/idosos",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["idosos"]
+        },
+        "description": "Cadastra um novo idoso. O campo 'id' é gerado automaticamente pelo banco."
+      }
+    },
+    {
+      "name": "POST - Cadastrar idoso simples (campos opcionais vazios)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"José Roberto Oliveira\",\n  \"idade\": 68,\n  \"dataNascimento\": \"1956-07-22\",\n  \"comorbidades\": \"\",\n  \"restricoes\": \"\",\n  \"observacoes\": \"\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/idosos",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["idosos"]
+        },
+        "description": "Cadastra um idoso com apenas os campos obrigatórios. Os demais podem ficar vazios."
+      }
+    },
+    {
+      "name": "PUT - Atualizar idoso (ID 1)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Maria Aparecida Silva\",\n  \"idade\": 73,\n  \"dataNascimento\": \"1952-03-15\",\n  \"comorbidades\": \"Hipertensão, Diabetes Tipo 2, Artrite\",\n  \"restricoes\": \"Sem açúcar, sem sal, sem glúten\",\n  \"observacoes\": \"Atualizado: agora toma medicamento 3x ao dia. Fisioterapia às segundas.\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/idosos/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["idosos", "1"]
+        },
+        "description": "Atualiza todos os dados do idoso com ID 1. Troque o '1' pelo ID desejado."
+      }
+    },
+    {
+      "name": "DELETE - Remover idoso (ID 1)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/idosos/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["idosos", "1"]
+        },
+        "description": "Remove permanentemente o idoso com ID 1. Troque o '1' pelo ID desejado."
+      }
+    }
+  ]
+}
